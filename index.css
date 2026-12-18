@@ -1,0 +1,4 @@
+html { background: var(--colors-background, #F7FAFC); }
+body { margin: 0; font-size: 18px; line-height: 1.5; background: var(--colors-background, #F7FAFC); color: var(--colors-foreground, #14222E); font-family: Outfit, system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0.01ms !important; } }
+button, input, select, textarea { font-family: inherit; }
