@@ -1,0 +1,120 @@
+import React, {useEffect, useState} from 'react';
+import ReactDOM from 'react-dom/client';
+import {useBase} from './lib/airtable-hooks';
+import {DataProvider, useData} from './components/DataContext';
+import {Welcome} from './components/Welcome';
+import {Survey} from './components/Survey';
+import {Itinerary} from './components/Itinerary';
+import {Discover} from './components/Discover';
+import {Budget} from './components/Budget';
+import {Group} from './components/Group';
+import {secondaryBtn} from './components/ui';
+
+type Session = {tripId: string; name: string} | null;
+const TABS = ['Itinerary', 'Discover', 'Budget', 'Group'] as const;
+
+function loadSession(): Session {
+  try { return JSON.parse(localStorage.getItem('roamie.session') || 'null'); } catch { return null; }
+}
+
+function Shell() {
+  const {trips, loading, loadError, mutationError, reload} = useData();
+  const [session, setSessionState] = useState<Session>(loadSession);
+  const [mode, setMode] = useState<'welcome' | 'survey'>('welcome');
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Itinerary');
+
+  const setSession = (s: Session) => {
+    setSessionState(s);
+    if (s) { localStorage.setItem('roamie.session', JSON.stringify(s)); localStorage.setItem('roamie.name', s.name); }
+    else localStorage.removeItem('roamie.session');
+  };
+
+  if (loading) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-5 px-6 py-14" aria-busy="true" aria-label="Loading trips">
+        <div className="h-14 w-48 animate-pulse rounded-full bg-surfaceAlt" />
+        <div className="h-48 animate-pulse rounded bg-surfaceAlt" />
+        <div className="h-32 animate-pulse rounded bg-surfaceAlt" />
+      </main>
+    );
+  }
+  if (loadError) {
+    return (
+      <main className="mx-auto w-full max-w-lg px-6 py-14">
+        <h1 className="font-display text-3xl font-semibold">Trips did not load</h1>
+        <p className="mt-3 text-lg text-foregroundMuted">{loadError}</p>
+        <button className={secondaryBtn + ' mt-6'} onClick={() => reload()}>Try again</button>
+      </main>
+    );
+  }
+
+  const trip = session ? trips.find((t) => t.id === session.tripId) : null;
+
+  if (!session || !trip) {
+    if (mode === 'survey') return <Survey onCancel={() => setMode('welcome')} onDone={(tripId, name) => { setSession({tripId, name}); setMode('welcome'); setTab('Itinerary'); }} />;
+    return <Welcome onStart={() => setMode('survey')} onJoined={(tripId, name) => { setSession({tripId, name}); setTab('Itinerary'); }} />;
+  }
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-lg px-6 pb-36 pt-8">
+      <header className="mb-8 flex items-center justify-between">
+        <p className="font-display text-3xl font-semibold">Roamie</p>
+        <p className="text-lg text-foregroundMuted">Hi, {session.name}</p>
+      </header>
+      {mutationError && <p role="alert" className="mb-6 rounded bg-surfaceAlt p-5 text-lg font-medium">{mutationError}</p>}
+      <main>
+        {tab === 'Itinerary' && <Itinerary trip={trip} />}
+        {tab === 'Discover' && <Discover trip={trip} />}
+        {tab === 'Budget' && <Budget trip={trip} />}
+        {tab === 'Group' && <Group trip={trip} me={session.name} onLeave={() => setSession(null)} />}
+      </main>
+      <nav aria-label="Trip sections" className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4">
+        <ul className="flex w-full max-w-lg gap-1 rounded-full bg-surface p-2 shadow-md">
+          {TABS.map((t) => (
+            <li key={t} className="flex-1">
+              <button
+                onClick={() => { setTab(t); window.scrollTo({top: 0}); }}
+                aria-current={tab === t ? 'page' : undefined}
+                className={`min-h-[56px] w-full rounded-full px-1 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40 ${tab === t ? 'bg-foreground text-background' : 'text-foregroundMuted hover:bg-surfaceAlt'}`}
+              >
+                {t}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
+function App() {
+  const {base, loading, error} = useBase();
+  useEffect(() => {
+    document.body.classList.add('font-body');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => document.documentElement.classList.toggle('dark', mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+  useEffect(() => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap';
+    document.head.appendChild(link);
+  }, []);
+
+  if (error || (!loading && !base)) {
+    return <main className="p-8 text-lg">{error?.message || 'Could not load Roamie.'}</main>;
+  }
+  if (loading || !base) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-lg items-center justify-center" aria-busy="true">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-surfaceAlt border-t-accent" role="status" aria-label="Loading" />
+      </main>
+    );
+  }
+  return <DataProvider><Shell /></DataProvider>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
