@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+  --colors-background: #F7FAFC;
+  --colors-surface: #FFFFFF;
+  --colors-surfaceAlt: #EAF2F7;
+  --colors-border: #D6E3EC;
+  --colors-foreground: #14222E;
+  --colors-foregroundMuted: #5A6C7A;
+  --colors-accent: #F2594B;
+  --colors-accentForeground: #FFFFFF;
+  --typography-fontFamily-display: 'Outfit', system-ui, sans-serif;
+  --typography-fontFamily-body: 'Outfit', system-ui, sans-serif;
+  --spacing-base: 8px;
+  --shape-borderRadius-DEFAULT: 28px;
+}
+
+.dark {
+  --colors-background: #0E1821;
+  --colors-surface: #16242F;
+  --colors-surfaceAlt: #1F3240;
+  --colors-border: #2B4252;
+  --colors-foreground: #EAF2F7;
+  --colors-foregroundMuted: #A9BDCB;
+  --colors-accent: #FF7A6B;
+  --colors-accentForeground: #0E1821;
+}
