@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "summary": "Roamie is a mobile-first group trip planner. A short personality-style survey turns a group's budget, season, trip length and area into a suggested itinerary, then everyone joins with a shared trip code to edit the plan and split costs.",
+  "frontend": {
+    "layoutSummary": "A single-column mobile app: trip hero, a bottom tab bar for Plan, Itinerary, Budget and Group, with big-text survey cards.",
+    "features": [
+      "Take a big-text, one-question-at-a-time survey (budget range, season, days, area, group size, food and activity vibe) and get a travel personality plus recommendations",
+      "Review a day-by-day itinerary with food, tourist spots, where to stay and how to get there",
+      "Create a trip or join one with a shared trip code, then add friends under the number of travelers",
+      "Edit, add, remove or swap itinerary items so everyone can make final adjustments",
+      "Track costs and choose how to split them (evenly, by person, by percentage) to see who owes what",
+      "Share the trip code or a text summary of the itinerary with friends"
+    ],
+    "design": "Sky Lounge: light geometric sans, generous whitespace, and a luminous coral glow with airy calm.",
+    "theme": {
+      "name": "Sky Lounge",
+      "description": "Light geometric sans, generous whitespace, and a luminous coral glow with airy calm.",
+      "palette": ["#F2594B", "#14222E", "#EAF2F7", "#D6E3EC"],
+      "background": "#F7FAFC",
+      "foreground": "#14222E",
+      "foregroundMuted": "#5A6C7A",
+      "headingFont": "Outfit, system-ui, sans-serif",
+      "bodyFont": "Outfit, system-ui, sans-serif",
+      "googleFont": "Outfit",
+      "bodyGoogleFont": "Outfit",
+      "dark": {
+        "background": "#0E1821",
+        "foreground": "#EAF2F7",
+        "foregroundMuted": "#A9BDCB",
+        "palette": ["#FF7A6B", "#EAF2F7", "#1F3240", "#2B4252"]
+      }
+    },
+    "dataFlow": { "tables": [], "fields": [] },
+    "dataNotes": [
+      "Sign-in is a shared trip code plus a name, not an account system; anyone with the code can view and edit that trip",
+      "Recommendations are matched in code by area, season and survey vibe, then trimmed to fit the budget range and trip length",
+      "Cost per person is computed in code from the chosen split method",
+      "Currency is treated as US dollars"
+    ]
+  },
+  "schema": {
+    "newTables": [
+      {"name":"Trips","fields":["Name (text)","Join code (text)","Area (text)","Season (select)","Days (number)","Travelers count (number)","Budget min (currency)","Budget max (currency)","Split method (select)","Travel personality (text)","How to get there (long text)","Status (select)"]},
+      {"name":"Travelers","fields":["Name (text)","Trip (link to Trips)","Contact (email/phone text)","Role (select)"]},
+      {"name":"Itinerary Items","fields":["Title (text)","Trip (link to Trips)","Day (number)","Time of day (select)","Category (select: Food, Spot, Stay, Transport)","Notes (long text)","Cost (currency)","Added by (text)"]},
+      {"name":"Expenses","fields":["Description (text)","Trip (link to Trips)","Amount (currency)","Paid by (link to Travelers)","Split among (link to Travelers)"]},
+      {"name":"Recommendations","fields":["Name (text)","Area (text)","Season (multiple selects)","Category (select)","Vibe (multiple selects)","Typical cost (currency)","Description (long text)","Getting there (long text)"]}
+    ],
+    "newFields": []
+  },
+  "sampleData": ["Recommendations","Trips","Travelers","Itinerary Items","Expenses"]
+}
